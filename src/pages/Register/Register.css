@@ -1,69 +1,86 @@
 .acc-form {
-  background-color: #254336;
-  height: 100vh;
-  text-align: center;
+  background-color: #0b0f0d;
+  min-height: 100dvh;
+  width: 100%;
+  padding: 36px 20px;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
-}
-
-.acc-form div {
-  width: 100%;
+  gap: 14px;
+  animation: fadeUpIn 0.3s var(--ease-spring) both;
 }
 
 .acc-form h1 {
-  font-size: 80px;
-  color: white;
+  font-size: clamp(34px, 6vw, 50px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 10px;
 }
 
-.acc-form div {
-  margin: 20px 0px;
+.acc-form > div {
+  width: min(100%, 400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.acc-form div input {
-  width: 40%;
-  padding: 10px 20px;
-  border-radius: 100px;
-  font-size: 20px;
-  font-weight: bold;
-  background-color: #b7b597;
-  border: 3px solid #dad3be;
-  color: white;
-  cursor: default;
+.acc-form input {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  background-color: #121815;
+  border: 1px solid #24332b;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease;
 }
 
-.acc-form div input::placeholder {
-  color: white;
+.acc-form input:focus {
+  border-color: var(--accent-secondary);
 }
 
-.acc-form div input:hover {
-  background-color: #dad3be;
+.acc-form input::placeholder {
+  color: var(--text-secondary);
 }
 
 .error {
-  color: white;
-  margin-top: 10px;
-  font-size: 18px;
+  color: var(--danger);
+  margin-top: 6px;
+  font-size: 13px;
+  text-align: center;
 }
 
 .to-other-page {
-  color: #b7b597;
+  color: var(--text-secondary);
   cursor: pointer;
+  font-size: 14px;
+  margin-top: 4px;
 }
 
 .to-other-page:hover {
+  color: var(--accent-secondary);
   text-decoration: underline;
 }
 
-.acc-form div button {
-  background-color: #b7b597;
-  border: 3px solid #dad3be;
-  color: white;
-  width: 200px;
-  height: 50px;
-  font-size: 23px;
-  font-weight: bold;
-  border-radius: 100px;
+.acc-form button {
+  background-color: var(--accent-primary);
+  border: none;
+  color: #07110b;
+  width: min(100%, 220px);
+  height: 46px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 10px;
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.acc-form button:hover {
+  background-color: var(--accent-secondary);
+  transform: translateY(-1px);
 }

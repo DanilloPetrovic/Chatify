@@ -1,224 +1,145 @@
 import React, { useState, useEffect } from "react";
+import "./NewGroup.css";
+import { auth, db, getAllUsers } from "../../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import {
   collection,
-  doc,
-  getDocs,
-  serverTimestamp,
-  updateDoc,
   addDoc,
+  updateDoc,
+  doc,
+  arrayUnion,
 } from "firebase/firestore";
-import { db, auth } from "../../firebase";
-import loadingImg from "../../photos/Rolling@1x-1.9s-200px-200px.gif";
+import nopfp from "../../photos/nopfp.png";
+import grouppfp from "../../photos/Untitled design (5).png";
 
-const NewGroup = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [user, setUser] = useState(null);
-  const [userFirestore, setUserFirestore] = useState(null);
-  const [ownProfile, setOwnProfile] = useState(null);
-  const [friends, setFriends] = useState([]);
-  const [searchValue, setSearchValue] = useState("");
-  const [searchResult, setSearchResult] = useState([]);
-  const [friendsToAddInGroup, setFriendsToAddInGroup] = useState([]);
+const NewGroup = ({ onGroupCreated }) => {
   const [groupName, setGroupName] = useState("");
-  const [groupNames, setGroupNames] = useState([]);
+  const [friends, setFriends] = useState([]);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [ownProfile, setOwnProfile] = useState(null);
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        getUserFirestore(currentUser.displayName);
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (!currentUser) return;
+      const users = await getAllUsers();
+      const me = users.find((u) => u.username === currentUser.displayName);
+      setOwnProfile(me || null);
+      if (me) {
+        const myFriends = users.filter((u) =>
+          (me.friends || []).includes(u.id),
+        );
+        setFriends(myFriends);
       }
     });
 
     return () => unsubscribe();
   }, []);
 
-  const getUserFirestore = async (displayName) => {
-    const userCollection = collection(db, "users");
-    const data = await getDocs(userCollection);
-    const filteredData = data.docs.map((doc) => ({
-      ...doc.data(),
-      id: doc.id,
-    }));
-
-    const userFirestore = filteredData.filter(
-      (user) => user.username === displayName
+  const toggleMember = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
-
-    const usernames = filteredData.map((user) => user.username);
-
-    const friendsRef = filteredData.filter((user) =>
-      userFirestore[0].friends.includes(user.id)
-    );
-
-    setFriends(friendsRef);
-    setUserFirestore(userFirestore);
-    setFriendsToAddInGroup((prev) => [...prev, userFirestore[0].id]);
-    setIsLoading(false);
   };
 
-  const getAllGroupNames = async () => {
-    const allGroups = await getDocs(collection(db, "chats"));
-    const groupNamesRef = allGroups.docs
-      .filter((doc) => doc.data().chatType === "group")
-      .map((doc) => doc.data().groupName);
+  const handleCreateGroup = async (e) => {
+    e.preventDefault();
+    const trimmedName = groupName.trim();
 
-    setGroupNames(groupNamesRef);
-  };
+    if (!trimmedName) {
+      setError("Enter a group name.");
+      return;
+    }
 
-  useEffect(() => {
-    getAllGroupNames();
-  }, []);
+    if (!ownProfile) {
+      setError("Profile not loaded.");
+      return;
+    }
 
-  const handleSearch = () => {
-    if (searchValue.length > 0) {
-      const searchValueLower = searchValue.toLowerCase();
-      const usernamesResult = friends.filter((friend) =>
-        friend.username.toLowerCase().includes(searchValueLower)
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const members = Array.from(new Set([ownProfile.id, ...selectedIds]));
+      const groupDocRef = await addDoc(collection(db, "chats"), {
+        chatType: "group",
+        groupName: trimmedName,
+        users: members,
+        admins: [ownProfile.id],
+        imageURL: grouppfp,
+        messages: [],
+        createdAt: new Date(),
+      });
+
+      await Promise.all(
+        members.map((userId) =>
+          updateDoc(doc(db, "users", userId), {
+            groups: arrayUnion(groupDocRef.id),
+          }),
+        ),
       );
 
-      setSearchResult(usernamesResult);
-    } else {
-      setSearchResult([]);
-    }
-  };
-
-  useEffect(() => {
-    handleSearch();
-  }, [searchValue]);
-
-  const handleAddFriendInGroup = (id) => {
-    if (!friendsToAddInGroup.includes(id)) {
-      setFriendsToAddInGroup((prev) => [...prev, id]);
-    } else {
-      setFriendsToAddInGroup((prev) => prev.filter((userId) => userId !== id));
-    }
-  };
-
-  const handleCreateGroup = async () => {
-    // provera podataka koji su potrebni za kreiranje grupe
-    if (
-      friendsToAddInGroup.length >= 3 &&
-      groupName.length !== 0 &&
-      friendsToAddInGroup.length <= 5 &&
-      userFirestore &&
-      !groupName.includes(" ") &&
-      !groupNames.includes(groupName)
-    ) {
-      setIsLoading(true);
-
-      try {
-        // potrebne kolekcije i potrebni dokumenti
-        const usersCollection = collection(db, "users");
-        const chatsRef = collection(db, "chats");
-        const ownProfileDocRef = doc(db, "users", userFirestore[0].id);
-
-        // kako grupa treba da izgleda
-        const groupConstructor = {
-          users: friendsToAddInGroup,
-          messages: [],
-          createdAt: serverTimestamp(),
-          chatType: "group",
-          groupName: groupName,
-          groupAdmin: [userFirestore[0].id],
-          imageURL: "",
-          groupAlert: [],
-        };
-
-        // kreiranje grupe u firebase
-        const groupDoc = await addDoc(chatsRef, groupConstructor);
-
-        // dodavanje grupe u dokumente usera
-        const data = await getDocs(usersCollection);
-        const filteredData = data.docs.map((doc) => ({
-          ...doc.data(),
-          id: doc.id,
-        }));
-
-        const usersToUpdate = filteredData.filter((user) =>
-          friendsToAddInGroup.includes(user.id)
-        );
-
-        const updatePromises = usersToUpdate.map((friend) => {
-          if (friendsToAddInGroup.includes(friend.id)) {
-            const friendDocRef = doc(db, "users", friend.id);
-            return updateDoc(friendDocRef, {
-              groups: [...(friend.groups || []), groupDoc.id],
-            });
-          }
-          return Promise.resolve();
-        });
-
-        await Promise.all(updatePromises);
-        window.location.reload();
-      } catch (error) {
-        alert("An error occurred while creating the group.");
-        console.log(error);
+      setGroupName("");
+      setSelectedIds([]);
+      if (onGroupCreated) {
+        onGroupCreated(groupDocRef.id);
       }
-    } else {
-      alert("Invalid data :(");
+    } catch (err) {
+      console.error(err);
+      setError("Failed to create group.");
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setIsLoading(false);
   };
-
-  if (isLoading) {
-    return <img style={{ width: "50px", height: "50px" }} src={loadingImg} />;
-  }
 
   return (
-    <div className="create-group-div">
+    <form className="new-group-form" onSubmit={handleCreateGroup}>
+      <h4>Create new group</h4>
       <input
-        placeholder="Enter group name..."
-        className="name-input"
-        onChange={(e) => setGroupName(e.target.value)}
+        className="new-group-input"
+        type="text"
+        placeholder="Group name..."
         value={groupName}
+        onChange={(e) => setGroupName(e.target.value)}
+        maxLength={40}
       />
-      <div className="up-create-div">
-        <input
-          placeholder="Search friends..."
-          className="search-input create-group-input"
-          value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
-        />
-        <button className="create-group-div" onClick={handleCreateGroup}>
-          Create
-        </button>
+
+      <div className="new-group-members">
+        {friends.length > 0 ? (
+          friends.map((friend) => {
+            const checked = selectedIds.includes(friend.id);
+            return (
+              <label className="new-group-member-item" key={friend.id}>
+                <div className="new-group-member-left">
+                  <img src={friend.imageURL || nopfp} alt={friend.username} />
+                  <span>{friend.username}</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleMember(friend.id)}
+                />
+              </label>
+            );
+          })
+        ) : (
+          <p className="uhnaaf">No friends to add</p>
+        )}
       </div>
 
-      <div className="suggested-friends-div">
-        {searchResult.length > 0 ? (
-          searchResult.map((user, i) => (
-            <div className="searched-friend" key={i}>
-              <p className="friend-username">{user.username}</p>
-              {friendsToAddInGroup.length === 5 ? null : (
-                <button
-                  className="add-friend-to-group"
-                  onClick={() => handleAddFriendInGroup(user.id)}
-                >
-                  {friendsToAddInGroup.includes(user.id) ? "-" : "+"}
-                </button>
-              )}
-            </div>
-          ))
-        ) : friends.length > 0 ? (
-          <div>
-            {friends.map((friend, i) => (
-              <div className="suggested-friend" key={i}>
-                <p>{friend.username}</p>
-                <button
-                  className="add-friend-to-group"
-                  onClick={() => handleAddFriendInGroup(friend.id)}
-                >
-                  {friendsToAddInGroup.includes(friend.id) ? "-" : "+"}
-                </button>
-              </div>
-            ))}
-          </div>
-        ) : null}
+      {error ? <p className="new-group-error">{error}</p> : null}
+
+      <div className="new-group-actions">
+        <button
+          type="submit"
+          className="new-group-submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Creating..." : "Create group"}
+        </button>
       </div>
-    </div>
+    </form>
   );
 };
 

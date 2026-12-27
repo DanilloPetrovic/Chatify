@@ -1,49 +1,103 @@
+:root {
+  --bg-void: #070908;
+  --bg-base: #0b0f0d;
+  --bg-glass: rgba(13, 19, 16, 0.88);
+  --bg-glass-strong: rgba(18, 27, 22, 0.96);
+  --bg-input: #101613;
+  --accent-primary: #16a34a;
+  --accent-secondary: #22c55e;
+  --accent-cyan: #4ade80;
+  --accent-gradient: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+  --border-glass: rgba(34, 197, 94, 0.2);
+  --border-glow: rgba(34, 197, 94, 0.45);
+  --text-primary: #f1f5f2;
+  --text-secondary: #94a39b;
+  --danger: #ef4444;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @font-face {
   font-family: Inter;
   src: url(./fonts/Inter-Regular.ttf);
 }
 
-* {
-  font-family: inter, sans-serif;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   margin: 0;
   padding: 0;
 }
 
-.App {
-  text-align: center;
+html,
+body,
+#root {
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  overflow-x: hidden;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  /* background-color: #282c34; */
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
+@keyframes fadeUpIn {
   from {
-    transform: rotate(0deg);
+    opacity: 0;
+    transform: translateY(10px);
   }
   to {
-    transform: rotate(360deg);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes messagePop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(34, 197, 94, 0.4);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

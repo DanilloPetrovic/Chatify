@@ -1,57 +1,61 @@
 .chat {
   display: flex;
-  height: 100vh;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
 }
 
 .sidebar-div {
-  flex: 1;
-  background-color: #5b7668;
-  transition: height 0.3s ease;
+  width: clamp(275px, 25vw, 350px);
+  flex-shrink: 0;
+  border-right: 1px solid var(--border-glass);
   overflow-y: auto;
 }
 
-.sidebar-div.extended {
-  height: auto;
-}
-
 .main-div {
-  flex: 3;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  background-color: #20392e;
-  color: #dcdcdc;
 }
 
 .chat-header {
   display: flex;
   align-items: center;
-  padding: 10px;
+  padding: 14px 22px;
   cursor: pointer;
-  background-color: #20392e;
-  box-shadow: 0 2px 5px -2px black;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-glass);
+  transition: background-color 0.2s ease;
+}
+
+.chat-header:hover {
+  background: rgba(99, 102, 241, 0.1);
 }
 
 .header-container {
   display: flex;
   align-items: center;
+  gap: 12px;
 }
 
 .header-img-div img {
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  border: 2px solid white;
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border: 2px solid var(--accent-primary);
 }
 
 .header-username-div p {
-  margin-left: 10px;
+  font-weight: 700;
+  font-size: 16px;
 }
 
 .main-chat {
   flex: 1;
-  padding: 20px;
+  padding: 22px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -60,12 +64,13 @@
 .all-messages-div {
   display: flex;
   flex-direction: column;
+  gap: 12px;
 }
 
 .my-message-div,
 .other-message-div {
   display: flex;
-  margin-bottom: 10px;
+  animation: messagePop 0.3s var(--ease-spring) both;
 }
 
 .my-message-div {
@@ -77,100 +82,182 @@
 }
 
 .message-content {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  padding: 12px 16px;
+  border-radius: 18px 18px 18px 6px;
+  max-width: min(72%, 560px);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.35);
+}
+
+.my-message-div .message-content {
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.34),
+    rgba(139, 92, 246, 0.26)
+  );
+  border-color: var(--border-glow);
+  border-radius: 18px 18px 6px 18px;
+}
+
+.pfp-message-group {
   display: flex;
   align-items: center;
-  background-color: #b7b597;
-  padding: 10px;
-  border-radius: 10px;
-  max-width: 60%;
   gap: 10px;
-}
-
-.my-message-p,
-.message-content p {
-  margin: 0;
-  color: #dcdcdc;
-}
-
-.my-message-p {
-  margin-right: 10px;
 }
 
 .message-content img {
   border-radius: 50%;
   width: 30px;
   height: 30px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.my-message-p,
+.send-at-p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.time-delete-div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.message-time {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.delete-message {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 3px;
+  display: inline-flex;
+  color: var(--text-secondary);
+  font-size: 14px;
+  opacity: 0.8;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+.delete-message:hover {
+  opacity: 1;
+  color: var(--danger);
+  transform: scale(1.15);
 }
 
 .inputs-header-div {
   display: flex;
   align-items: center;
-  padding: 10px;
-  background-color: #20392e;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--border-glass);
 }
 
 .inputs-header-div input {
   flex: 1;
-  padding: 10px;
-  border: none;
-  border-radius: 5px;
-  background-color: #b7b597;
-  color: white;
+  min-width: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--border-glass);
+  border-radius: 999px;
+  background: var(--bg-input);
+  color: var(--text-primary);
   font-size: 15px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.inputs-header-div input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
 .inputs-header-div input::placeholder {
-  color: white;
+  color: var(--text-secondary);
 }
 
 .chat-send-button {
-  margin-left: 10px;
-  padding: 10px 20px;
-  background-color: #b7b597;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 18px;
+  background: var(--accent-gradient);
   border: none;
-  border-radius: 5px;
-  color: white;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 17px;
   cursor: pointer;
+  transition:
+    transform 0.2s var(--ease-spring),
+    box-shadow 0.2s ease;
+}
+
+.chat-send-button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow);
 }
 
 .emoji-div {
   position: relative;
-  margin-left: 10px;
 }
 
 .emoji-picker-button {
-  background: none;
-  border: none;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-glass);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  color: #dcdcdc;
-  font-size: 20px;
+  color: var(--accent-cyan);
+  font-size: 18px;
+  transition:
+    transform 0.2s var(--ease-spring),
+    border-color 0.2s ease;
+}
+
+.emoji-picker-button:hover {
+  transform: scale(1.08);
+  border-color: var(--accent-cyan);
 }
 
 .picker {
   position: absolute;
-  bottom: 40px;
+  bottom: 54px;
   right: 0;
+  z-index: 40;
+  animation: messagePop 0.22s var(--ease-spring) both;
 }
 
-.time-delete-div {
-  display: flex;
-  justify-content: start;
-  gap: 10px;
-  margin-top: 5px;
-}
+@media (max-width: 950px) {
+  .chat {
+    flex-direction: column;
+  }
 
-.delete-message {
-  background-color: transparent;
-  border: none;
-}
+  .sidebar-div {
+    display: none;
+  }
 
-.delete-message img {
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.delete-message img:hover {
-  transform: scale(1.2);
+  .message-content {
+    max-width: 88%;
+  }
 }

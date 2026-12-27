@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Home.css";
-import { auth, getAllUsers } from "../../firebase";
+import { auth } from "../../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -15,22 +15,20 @@ const Home = () => {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
 
-  const isLoggedIn = () => {
+  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
+        setIsLoading(false);
       } else {
+        setUser(null);
+        setIsLoading(false);
         navigate("/register");
       }
     });
 
-    setIsLoading(false);
     return () => unsubscribe();
-  };
-
-  useEffect(() => {
-    isLoggedIn();
-  }, []);
+  }, [navigate]);
 
   if (isLoading) {
     return <Loading />;

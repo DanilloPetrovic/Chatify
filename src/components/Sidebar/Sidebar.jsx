@@ -3,8 +3,7 @@ import "./Sidebar.css";
 import { auth, db } from "../../firebase";
 import nopfp from "../../photos/nopfp.png";
 import { getDocs, collection } from "firebase/firestore";
-import { useLocation, useNavigate } from "react-router-dom";
-import { useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { IoIosArrowBack } from "react-icons/io";
 import { onAuthStateChanged } from "firebase/auth";
 import Loading from "../Loading/Loading";
@@ -16,8 +15,8 @@ const Sidebar = () => {
   const [isLoading, setIsLoading] = useState(true);
   const { username } = useParams();
   const navigate = useNavigate();
-  const [user, setUser] = useState();
-  const [userFirestore, setUserFirestore] = useState([]);
+  const [user, setUser] = useState(null);
+  const [userFirestore, setUserFirestore] = useState(null);
   const [usernames, setUsernames] = useState([]);
   const [searchValue, setSearchValue] = useState("");
   const [searchResult, setSearchResult] = useState([]);
@@ -30,6 +29,8 @@ const Sidebar = () => {
       setUser(currentUser);
       if (currentUser) {
         getUserFirestore(currentUser.displayName);
+      } else {
+        setIsLoading(false);
       }
     });
 
@@ -44,72 +45,73 @@ const Sidebar = () => {
       id: doc.id,
     }));
 
-    const userFirestore = filteredData.filter(
-      (user) => user.username === displayName
-    );
+    const currentProfile = filteredData.find((u) => u.username === displayName);
 
-    const usernames = filteredData.map((user) => user.username);
+    const usernamesList = filteredData.map((u) => u.username).filter(Boolean);
 
-    const friendsRef = filteredData.filter((user) =>
-      userFirestore[0].friends.includes(user.id)
-    );
+    const friendIds = currentProfile?.friends || [];
+    const friendsRef = filteredData.filter((u) => friendIds.includes(u.id));
 
     setFriends(friendsRef);
-    setUsernames(usernames);
-    setUserFirestore(userFirestore);
-    setGroups(userFirestore[0].groups);
+    setUsernames(usernamesList);
+    setUserFirestore(currentProfile || null);
+
+    const groupIds = currentProfile?.groups || [];
+    if (groupIds.length > 0) {
+      const groupsCollection = collection(db, "chats");
+      const groupData = await getDocs(groupsCollection);
+      const myGroups = groupData.docs
+        .map((doc) => ({
+          ...doc.data(),
+          id: doc.id,
+        }))
+        .filter((group) => groupIds.includes(group.id));
+
+      setGroups(myGroups);
+    } else {
+      setGroups([]);
+    }
+
     setIsLoading(false);
   };
 
-  const getGroups = async () => {
-    if (groups.length > 0) {
-      const groupsCollection = collection(db, "chats");
-      const data = await getDocs(groupsCollection);
-      const filteredData = data.docs.map((doc) => ({
-        ...doc.data(),
-        id: doc.id,
-      }));
-
-      const myGroups = filteredData.filter((group) =>
-        groups.includes(group.id)
-      );
-
-      setGroups(myGroups);
-    }
-  };
-
   useEffect(() => {
-    getGroups();
-  }, [userFirestore]);
-
-  const handleSearch = () => {
-    if (searchValue.length > 0) {
-      const searchValueLower = searchValue.toLowerCase();
+    if (searchValue.trim().length > 0) {
+      const searchValueLower = searchValue.trim().toLowerCase();
+      const currentName = auth.currentUser?.displayName || user?.displayName;
       const usernamesResult = usernames.filter(
-        (username) =>
-          username.toLowerCase().includes(searchValueLower) &&
-          username !== auth.currentUser.displayName
+        (name) =>
+          name.toLowerCase().includes(searchValueLower) && name !== currentName,
       );
 
       setSearchResult(usernamesResult);
     } else {
       setSearchResult([]);
     }
-  };
+  }, [searchValue, usernames, user]);
 
-  useEffect(() => {
-    handleSearch();
-  }, [searchValue]);
+  const handleImgError = (fallback) => (e) => {
+    if (e.currentTarget.dataset.fallbackApplied === "true") return;
+    e.currentTarget.dataset.fallbackApplied = "true";
+    e.currentTarget.src = fallback;
+  };
 
   if (isLoading) {
     return <Loading />;
   }
+
+  const profileTarget = user?.displayName || userFirestore?.username || "";
+  const ownAvatar =
+    userFirestore?.imageURL && userFirestore.imageURL.trim().length > 0
+      ? userFirestore.imageURL
+      : nopfp;
 
   return (
     <div className="sidebar">
       {username || location.pathname !== "/" ? (
         <div className="back-to-home-div">
           <button
+            type="button"
             className="back-to-home"
             onClick={() => {
               navigate("/");
@@ -120,32 +122,26 @@ const Sidebar = () => {
         </div>
       ) : (
         <div className="pfp-username">
-          {user && user.photoURL ? (
-            <img
-              onClick={() => {
-                navigate("/" + auth.currentUser.displayName);
-              }}
-              className="pfp-image"
-              src={user.photoURL}
-            />
-          ) : (
-            <img
-              onClick={() => {
-                navigate("/" + auth.currentUser.displayName);
-              }}
-              className="pfp-image"
-              src={nopfp}
-            />
-          )}
+          <img
+            onClick={() => {
+              if (profileTarget) {
+                navigate("/" + profileTarget);
+              }
+            }}
+            className="pfp-image"
+            src={ownAvatar}
+            onError={handleImgError(nopfp)}
+            alt={profileTarget || "Profile"}
+          />
 
-          {user ? (
+          {profileTarget ? (
             <p
               onClick={() => {
-                navigate("/" + auth.currentUser.displayName);
+                navigate("/" + profileTarget);
               }}
               className="username-p"
             >
-              {user.displayName}
+              {profileTarget}
             </p>
           ) : null}
         </div>
@@ -159,16 +155,16 @@ const Sidebar = () => {
           value={searchValue}
         />
         {searchResult.length > 0
-          ? searchResult.map((user, i) => (
+          ? searchResult.map((name, i) => (
               <div
                 onClick={() => {
-                  navigate("/" + user);
+                  navigate("/" + name);
                   window.location.reload();
                 }}
                 className="search-result-div"
                 key={i}
               >
-                <p className="search-result-p">{user}</p>
+                <p className="search-result-p">{name}</p>
               </div>
             ))
           : null}
@@ -178,32 +174,29 @@ const Sidebar = () => {
         <div className="freinds-div">
           <p className="to-chat-p">Friends</p>
           {friends.length > 0 ? (
-            friends.map((friend, i) => (
+            friends.map((friend) => (
               <div
                 className="friend-div"
-                key={i}
+                key={friend.id}
                 onClick={() => {
                   navigate("/chat/" + friend.username);
                   window.location.reload();
                 }}
               >
-                {friend.imageURL.length > 0 ? (
-                  <img
-                    src={friend.imageURL}
-                    onClick={() => {
-                      navigate("/" + friend.username);
-                      window.location.reload();
-                    }}
-                  />
-                ) : (
-                  <img
-                    src={nopfp}
-                    onClick={() => {
-                      navigate("/" + friend.username);
-                      window.location.reload();
-                    }}
-                  />
-                )}
+                <img
+                  src={
+                    friend.imageURL && friend.imageURL.trim().length > 0
+                      ? friend.imageURL
+                      : nopfp
+                  }
+                  onError={handleImgError(nopfp)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate("/" + friend.username);
+                    window.location.reload();
+                  }}
+                  alt={friend.username}
+                />
                 <p>{friend.username}</p>
               </div>
             ))
@@ -214,8 +207,11 @@ const Sidebar = () => {
 
         <div className="groups-div">
           <div className="groups-header">
-            <p className="to-chat-p">Groups</p>{" "}
-            <button onClick={() => setIsCreateGroupOpen((prev) => !prev)}>
+            <p className="to-chat-p">Groups</p>
+            <button
+              type="button"
+              onClick={() => setIsCreateGroupOpen((prev) => !prev)}
+            >
               {isCreateGroupOpen ? "-" : "+"}
             </button>
           </div>
@@ -232,11 +228,16 @@ const Sidebar = () => {
                 }}
                 key={group.id}
               >
-                {group.imageURL !== "" ? (
-                  <img className="group-pfp" src={group.imageURL} />
-                ) : (
-                  <img className="group-pfp" src={grouppfp} />
-                )}
+                <img
+                  className="group-pfp"
+                  src={
+                    group.imageURL && group.imageURL.trim().length > 0
+                      ? group.imageURL
+                      : grouppfp
+                  }
+                  onError={handleImgError(grouppfp)}
+                  alt={group.groupName}
+                />
                 <p className="group-p">{group.groupName}</p>
               </div>
             ))

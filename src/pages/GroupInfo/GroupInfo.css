@@ -1,114 +1,250 @@
 .group-info {
   display: flex;
+  min-height: 100dvh;
+  background-color: var(--bg-base);
+}
+
+.group-info .sidebar-div {
+  width: clamp(275px, 25vw, 350px);
+  flex-shrink: 0;
+  border-right: 1px solid var(--border-glass);
 }
 
 .group-info-div {
+  flex: 1;
+  min-width: 0;
+  padding: 36px 28px 96px;
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.grouppfp-groupname {
+  width: min(100%, 720px);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-card);
+  animation: fadeUpIn 0.3s var(--ease-spring) both;
 }
 
 .grouppfp-groupname-container {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.grouppfp-groupname-container .pfp-profile {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent-secondary);
+  background-color: var(--bg-input);
+}
+
+.grouppfp-groupname-container .username-profile {
+  font-size: clamp(22px, 3.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.members-admins-div {
+  width: min(100%, 720px);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 18px 24px;
+  box-shadow: var(--shadow-card);
 }
 
 .members-admins {
   display: flex;
-  justify-content: center;
+  justify-content: space-evenly;
   align-items: center;
-  gap: 100px;
+  gap: 24px;
 }
 
-.members-admins div {
+.admins-div,
+.members-div {
   display: flex;
-  justify-content: center;
-  align-items: center;
   flex-direction: column;
-  margin-top: 20px;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
 }
 
-.members-admins div h6 {
-  font-size: 25px;
-  font-weight: bold;
+.admins-div {
+  border-right: 1px solid var(--border-glass);
 }
 
-.members-admins div p {
-  font-size: 25px;
-  font-weight: 100;
+.admins-h6,
+.members-h6 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+}
+
+.admins-p {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-cyan);
 }
 
 .group-info-down-div {
-  background-color: #20392e;
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 20px;
-  width: 80%;
-  display: flex;
+  width: min(100%, 720px);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
-.group-info-down-div div {
-  width: 50%;
+.group-info-admins-div,
+.group-info-members-div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
 }
 
-.group-info-down-div div h6 {
-  font-size: 25px;
-  text-align: center;
+.group-info-admins-div h6,
+.group-info-members-div h6 {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-secondary);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-glass);
 }
 
 .admin-user-div,
 .member-user-div {
   display: flex;
-  justify-content: start;
   align-items: center;
-  gap: 10px;
-  background-color: #b7b597;
-  width: 100% !important;
-  margin-top: 10px;
-  border: 3px solid #dad3be;
-  border-radius: 20px;
+  gap: 12px;
+  padding: 9px 12px;
+  background-color: #121a15;
+  border: 1px solid #1f2e25;
+  border-radius: var(--radius-sm);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.admin-user-div:hover,
+.member-user-div:hover {
+  background-color: #16231b;
+  border-color: var(--border-glow);
+}
+
+.admin-user-div img,
+.member-user-div img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-glow);
+  flex-shrink: 0;
 }
 
 .admin-user-div p,
 .member-user-div p {
-  font-weight: bold;
-  font-size: 20px;
-}
-
-.group-info-down-div img {
-  width: 40px;
-  height: 40px;
-  border: 1px solid white;
-  border-radius: 100%;
-  margin: 10px 0px 10px 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .group-info-buttons {
-  margin-top: 20px;
-  padding-bottom: 50px;
+  width: min(100%, 720px);
+  display: flex;
+  justify-content: center;
+  padding-bottom: 24px;
 }
 
 .edit-leave-buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 50px;
+  gap: 14px;
+  width: 100%;
 }
 
 .edit-group-button,
 .leave-group-button {
-  background-color: #b7b597;
-  border: 3px solid #dad3be;
-  color: white;
-  width: 200px;
-  height: 50px;
-  font-size: 23px;
-  font-weight: bold;
-  border-radius: 100px;
+  min-width: 180px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+  font-weight: 700;
   cursor: pointer;
-  margin-top: 10px;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.edit-group-button {
+  background: var(--accent-gradient);
+  border: none;
+  color: #06110a;
+}
+
+.edit-group-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.leave-group-button {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+}
+
+.leave-group-button:hover {
+  background-color: rgba(239, 68, 68, 0.22);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 950px) {
+  .group-info {
+    flex-direction: column;
+  }
+
+  .group-info .sidebar-div {
+    display: none;
+  }
+
+  .group-info-div {
+    padding: 20px 14px 104px;
+  }
+
+  .group-info-down-div {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .edit-leave-buttons {
+    flex-direction: column;
+  }
+
+  .edit-group-button,
+  .leave-group-button {
+    width: 100%;
+  }
 }

@@ -2,11 +2,20 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-
-  background-color: #254336;
+  min-height: 100dvh;
+  background: radial-gradient(
+    circle at center,
+    rgba(99, 102, 241, 0.14),
+    var(--bg-void) 68%
+  );
 }
 
 .loading-window img {
-  width: 150px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  padding: 12px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glow);
+  animation: pulseRing 1.8s var(--ease-spring) infinite;
 }

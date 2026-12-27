@@ -17,12 +17,12 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<LogIn />} />
-        <Route path="/:username" element={<Profile />} />
         <Route path="/edit-profile/:username" element={<EditProfile />} />
         <Route path="/chat/:username" element={<Chat />} />
         <Route path="/group/:groupname" element={<Group />} />
         <Route path="/group/:groupname/info" element={<GroupInfo />} />
         <Route path="/group/:groupname/edit" element={<EditGroup />} />
+        <Route path="/:username" element={<Profile />} />
       </Routes>
     </BrowserRouter>
   );

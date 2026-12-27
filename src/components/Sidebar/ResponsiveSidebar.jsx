@@ -30,7 +30,7 @@ const ResponsiveSidebar = () => {
     if (auth.currentUser) {
       const allUsers = await getAllUsers();
       const ownProfileRef = allUsers.find(
-        (u) => u.username === auth.currentUser.displayName
+        (u) => u.username === auth.currentUser.displayName,
       );
 
       setOwnProfile(ownProfileRef);
@@ -40,14 +40,11 @@ const ResponsiveSidebar = () => {
   return (
     <div className="responsive-sidebar">
       <div className="nav-bar">
-        <button onClick={() => setIsSidebarOpen((prev) => !prev)}>
-          <FaGripLines />
-        </button>
         <button onClick={() => navigate("/")}>
           <IoMdHome />
         </button>
-        <button className="suggested-weather">
-          <FaUserFriends />
+        <button onClick={() => setIsSidebarOpen((prev) => !prev)}>
+          <FaGripLines />
         </button>
         {ownProfile ? (
           ownProfile.imageURL.length > 0 ? (
